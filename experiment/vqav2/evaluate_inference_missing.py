@@ -77,6 +77,7 @@ MODEL_CONFIG_KEYS = (
     'diff_prior_direct',
     'diff_no_proto_condition',
     'diff_light_mlp',
+    'diff_sample_noise_start',
     'diffusion_direction',
     'disable_dynamic_attribution',
     'disable_adaptive_gating',
@@ -168,6 +169,7 @@ def parse_args():
     ap.add_argument('--diff_prior_direct', action='store_true')
     ap.add_argument('--diff_no_proto_condition', action='store_true')
     ap.add_argument('--diff_light_mlp', action='store_true')
+    ap.add_argument('--diff_sample_noise_start', action='store_true')
     ap.add_argument('--diff_condition_contrast_weight', type=float, default=0.0)
     ap.add_argument('--diff_condition_contrast_margin', type=float, default=0.02)
     ap.add_argument('--diff_condition_recon_weight', type=float, default=0.0)
@@ -393,6 +395,7 @@ def build_model(args, method_config):
         diff_prior_direct=args.diff_prior_direct,
         diff_no_proto_condition=args.diff_no_proto_condition,
         diff_light_mlp=args.diff_light_mlp,
+        diff_sample_noise_start=args.diff_sample_noise_start,
         diffusion_noise_only=True,
         diffusion_direction=args.diffusion_direction,
         a1_staged=args.a1_staged,

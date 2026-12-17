@@ -228,7 +228,7 @@ class GaussianDiffusion:
                     ddim_timesteps=50, eta=0.0, x_start=None,
                     proto_prior=None, proto_correction_eta=None,
                     strict_prior_timestep=False, prior_start_t=None,
-                    clip_value=1.0):
+                    clip_value=1.0, noise_start=False):
         """DDIM sampling: deterministic ODE-based sampling (faster than DDPM).
 
         Args:
@@ -239,6 +239,7 @@ class GaussianDiffusion:
             ddim_timesteps: number of DDIM sampling steps.
             eta: stochasticity (0 = deterministic DDIM, 1 = DDPM).
             x_start: optional (B, C, L) prior to start from instead of noise.
+            noise_start: draw Gaussian noise at the prior's start timestep.
 
         Returns:
             x_0: generated clean features, (B, C, L).
@@ -251,8 +252,10 @@ class GaussianDiffusion:
                 if prior_start_t is None else int(prior_start_t)
             )
             t_start = max(0, min(t_start, self.num_timesteps - 1))
-            # Partially noise the prior at t_start
-            x = self.q_sample(x_start, t_start, device=device)
+            if noise_start:
+                x = torch.randn(shape, device=device)
+            else:
+                x = self.q_sample(x_start, t_start, device=device)
         else:
             t_start = self.num_timesteps - 1
             x = torch.randn(shape, device=device)

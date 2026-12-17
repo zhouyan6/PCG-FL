@@ -421,6 +421,10 @@ def parse_args():
              'the same gated condition (MSE training).',
     )
     parser.add_argument(
+        '--diff_sample_noise_start', action='store_true',
+        help='Initialize DDIM completion from Gaussian noise at the prior start timestep.',
+    )
+    parser.add_argument(
         '--diffusion_noise_only', action='store_true',
         help='Use the lightweight DDPM path: skip anchor, cycle, intent and '
              'discriminative losses. Generated-answer supervision remains '
@@ -1006,6 +1010,7 @@ def main():
         diff_prior_direct=args.diff_prior_direct,
         diff_no_proto_condition=args.diff_no_proto_condition,
         diff_light_mlp=args.diff_light_mlp,
+        diff_sample_noise_start=args.diff_sample_noise_start,
         diffusion_noise_only=args.diffusion_noise_only,
         diffusion_direction=args.diffusion_direction,
         diffusion_detach_features=args.diffusion_detach_features,

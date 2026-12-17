@@ -314,6 +314,7 @@ class BEiT3PmcmflWrapper(BEiT3Wrapper):
                     'diff_sample_clip', 1.0
                 ),
                 'use_light_mlp': kwargs.get('diff_light_mlp', False),
+                'sample_noise_start': kwargs.get('diff_sample_noise_start', False),
             }
             self.img_to_text_diff = CrossModalDiffusionGenerator(
                 feat_dim=embed_dim,

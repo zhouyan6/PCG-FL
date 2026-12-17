@@ -42,21 +42,27 @@ done
 
 The launcher uses `tiny-p03` at 0.3 and `tiny` at 0.5. Each run writes the effective settings to `config.json`. In `result.json`, `final_score` and `final_round` record the peak complete-pair score and its round over rounds 20–29 of a 30-round run. Use `round_scores` to check the selection.
 
-### Completion ablations
+### Completion ablations (Table IV)
 
-Use VQAv2 at rate 0.5 with seed 1. Add the relevant flags and set a separate output directory for each variant.
+The presets use VQAv2 `tiny` at rate 0.5 with seed 1. Each variant writes to its own directory under `output/vqav2/table4/`.
 
-| Variant | Training flags |
+| Preset | Configuration |
 | --- | --- |
-| Generator without the prototype prior | `--diff_no_proto_condition` |
-| Retrieved prior without a generator | `--diff_prior_direct --diff_weight 0.0` |
-| Label-indexed hard prototype control | `--use_diffusion false --diff_weight 0.0 --disable_dynamic_attribution` |
-| Lightweight regression head | `--diff_light_mlp` |
+| `noise99` | Pure Gaussian start at timestep 99, with the fusion prototype input zeroed during generation in the archived run (`--diff_no_proto_condition`). |
+| `noise50` | Pure Gaussian start at timestep 50, retaining the prototype condition (`--diff_sample_noise_start`). |
+| `bidirectional` | Diffusion on both the image-missing and question-missing branches (`--diffusion_direction both`). |
+| `prior-direct` | Retrieved prior without a generator (`--diff_prior_direct --diff_weight 0.0`). |
+| `hard-prototype` | Ground-truth label-indexed prototype substitution on both branches, using the archived baseline settings. |
+| `light-generator` | Lightweight regression head (`--diff_light_mlp`). |
+| `pcg-fl` | Prior-anchored diffusion on the question-missing branch. |
 
 ~~~bash
-bash scripts/train.sh vqav2 pmcmfl_diffusion 0.5 1 \
-    --diff_no_proto_condition --output_dir output/ablation/no-prior
+bash scripts/run_vqav2_table4.sh noise99
+bash scripts/run_vqav2_table4.sh noise50
+bash scripts/run_vqav2_table4.sh bidirectional
 ~~~
+
+Table IV describes the timestep-99 variant as retaining the denoiser condition. Its archived run used `--diff_no_proto_condition`, which also removes the fusion prototype input during generation. The preset follows that archived configuration.
 
 ### Evaluation with text fully missing
 

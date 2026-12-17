@@ -289,9 +289,11 @@ class CrossModalDiffusionGenerator(nn.Module):
         prior_start_t=None,
         sample_clip_value=1.0,
         use_light_mlp=False,
+        sample_noise_start=False,
     ):
         super().__init__()
         self.use_light_mlp = bool(use_light_mlp)
+        self.sample_noise_start = bool(sample_noise_start)
         self.diffusion = GaussianDiffusion(
             num_timesteps=num_timesteps, schedule=schedule,
         )
@@ -596,6 +598,7 @@ class CrossModalDiffusionGenerator(nn.Module):
                 strict_prior_timestep=self.strict_prior_timestep,
                 prior_start_t=self.prior_start_t,
                 clip_value=self.sample_clip_value,
+                noise_start=self.sample_noise_start,
             )
         return generated.squeeze(-1)  # (B, feat_dim)
 
