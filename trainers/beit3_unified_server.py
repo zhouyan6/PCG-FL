@@ -2698,6 +2698,8 @@ class BEiT3UnifiedServer:
 
     def _save_best_model(self, filename='best_model.pt'):
         """Save a best model checkpoint under the configured output directory."""
+        if getattr(self.args, 'no_checkpoint', False):
+            return
         save_dir = Path(getattr(self.args, 'output_dir', 'output')) \
             / 'checkpoints' / self.model_setting_str
         save_dir.mkdir(parents=True, exist_ok=True)

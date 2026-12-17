@@ -2,7 +2,7 @@
 set -euo pipefail
 
 if [[ ${1:-} == --help || $# -lt 4 ]]; then
-    echo "Usage: bash scripts/train.sh <vqav2|food101> <method> <rate> <seed> [training flags...]"
+    echo "Usage: bash scripts/train.sh <vqav2|food101|n24news> <method> <rate> <seed> [training flags...]"
     echo "Set DATA_ROOT, BEIT3_WEIGHTS and BEIT3_SPM to absolute paths."
     if [[ ${1:-} == --help ]]; then exit 0; fi
     exit 2
@@ -20,10 +20,15 @@ case "$rate" in
 esac
 
 classes=310
+dataset_args=()
 case "$dataset" in
     vqav2) if [[ "$rate" == 0.5 ]]; then split=tiny; fi ;;
     food101) classes=101 ;;
-    *) echo "Expected vqav2 or food101." >&2; exit 2 ;;
+    n24news)
+        classes=24
+        dataset_args=(--alpha 0.2 --no_checkpoint)
+        ;;
+    *) echo "Expected vqav2, food101, or n24news." >&2; exit 2 ;;
 esac
 
 batch=(--batch_size 8 --accum_steps 6)
@@ -56,5 +61,5 @@ exec "${PYTHON:-python}" -m experiment.vqav2.train_beit3_baselines \
     --gamma 0.01 --layer_decay 1.0 --n_clients 30 --selected_client_nums 5 \
     --local_epochs 3 --regularization_start_round 2 --communication_rounds 30 \
     --clip_grad 1.0 --loss_log_interval 0 --num_workers 4 \
-    "${batch[@]}" "${method_args[@]}" \
+    "${batch[@]}" "${method_args[@]}" "${dataset_args[@]}" \
     "$@"

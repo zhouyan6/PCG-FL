@@ -203,6 +203,8 @@ def parse_args():
     parser.add_argument('--alpha', type=float, default=0.1)
     parser.add_argument('--modal_missing', action='store_true')
     parser.add_argument('--modal_missing_rate', type=float, default=0.3)
+    parser.add_argument('--no_checkpoint', action='store_true',
+                        help='Keep round scores and results without saving model weights.')
 
     # Optimizer
     parser.add_argument('--lr', type=float, default=3e-5)
@@ -789,6 +791,7 @@ def main():
         'dataset_subdir': args.dataset_subdir,
         'spm_model': args.spm_model,
         'modal_missing_rate': args.modal_missing_rate,
+        'no_checkpoint': args.no_checkpoint,
         'lr': args.lr,
         'min_lr': args.min_lr,
         'weight_decay': args.weight_decay,

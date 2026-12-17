@@ -94,6 +94,21 @@ done
 
 The class quotas target approximately 10.9K training examples and 909 test examples. The builder prints the actual sample counts for the images found. Use `fedavg_ignore` and `fedmultimodal` with seed 1 for the ignore and zero-mask controls. The included `fedpac_mask` uses a random mask. The historical Food101 FedPAC prototype-mask recipe is unavailable in this release.
 
+## N24News (Table III)
+
+Download the archive from the [official N24News repository](https://github.com/billywzh717/N24News). Use the directory containing `imgs/`, `news/nytimes_train.json`, and `news/nytimes_test.json` as the input. The builder keeps the official 48,988 training and 6,124 test pairs, with the headline as text and the section as one of 24 labels. It creates a shared 30-client Dirichlet partition at β = 0.2 and fixed training missingness masks using data seed 42.
+
+~~~bash
+export DATA_ROOT=/path/to/n24news-partitions
+python -m dataloader.n24news_build \
+    --data_root /path/to/unpacked-N24News --output_dir "$DATA_ROOT" \
+    --alpha 0.2 --n_clients 30 --modal_missing_rates 0.1 0.2 0.3 0.4 0.5 --seed 42
+
+bash scripts/run_n24news_table3.sh
+~~~
+
+The launcher runs FedAvg (ignore), FedIoT + Mask, PmmFL + FA, PmcmFL, and PCG-FL across rates 0.1–0.5. To run a single cell, use `bash scripts/train.sh n24news pmcmfl_diffusion 0.5 1`. The runs use training seed 1, 8 × 6 gradient accumulation, and complete-pair top-1 test accuracy. Read `final_score` in each run's `result.json` for the peak over rounds 20–29, or use `round_scores` to compute the mean over those rounds. N24News uses `tiny-p05` at rate 0.5. The Table III launcher saves scores without writing checkpoints.
+
 ## Acknowledgments
 
 The implementation builds on [PmcmFL](https://github.com/Noirebao/Multimodal_Federated) and uses [BEiT-3](https://github.com/microsoft/unilm/tree/master/beit3) via [TorchScale](https://github.com/microsoft/torchscale).
